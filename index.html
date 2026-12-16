@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Zyklus – Periodentracker</title>
+  <meta name="description" content="Dein privater Zyklus-Begleiter – alle Daten bleiben auf deinem Gerät." />
+  <meta name="theme-color" content="#fbf4f1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1b1520" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Zyklus" />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-aura" aria-hidden="true"></div>
+
+  <main class="app-main">
+    <!-- ============ Heute ============ -->
+    <section id="view-today" class="view" data-view="today" aria-labelledby="tab-today">
+      <header class="page-header">
+        <p class="eyebrow" id="today-date"></p>
+        <h1 class="page-title" id="greeting"></h1>
+      </header>
+
+      <div class="card ring-card" id="ring-card"></div>
+
+      <button class="btn btn-glow btn-block" id="log-today-btn">
+        <span aria-hidden="true">✦</span> Heute eintragen
+      </button>
+      <div class="today-summary" id="today-summary"></div>
+
+      <div class="card" id="water-card"></div>
+      <div class="card phase-card" id="phase-card" hidden></div>
+      <div class="card affirmation-card" id="affirmation-card"></div>
+      <div class="card moon-card" id="moon-card"></div>
+
+      <p class="fine-print">
+        Vorhersagen sind liebevolle Schätzungen aus deinen Einträgen –
+        <strong>nicht zur Verhütung geeignet</strong> und kein Ersatz für ärztlichen Rat.
+      </p>
+    </section>
+
+    <!-- ============ Kalender ============ -->
+    <section id="view-calendar" class="view" data-view="calendar" aria-labelledby="tab-calendar" hidden>
+      <header class="page-header">
+        <p class="eyebrow">Dein Zyklus</p>
+        <h1 class="page-title">Kalender</h1>
+      </header>
+
+      <div class="card calendar-card">
+        <div class="month-nav">
+          <button class="icon-btn" id="prev-month" aria-label="Vorheriger Monat">‹</button>
+          <h2 class="month-title" id="month-title"></h2>
+          <button class="icon-btn" id="next-month" aria-label="Nächster Monat">›</button>
+        </div>
+        <div class="calendar-toolbar">
+          <button class="chip-btn" id="today-btn">Heute</button>
+          <label class="switch-label">
+            <input type="checkbox" id="quick-mode" class="switch" />
+            <span>Schnell eintragen</span>
+          </label>
+        </div>
+        <p class="hint quick-hint" id="quick-hint" hidden>
+          Tippe auf einen Tag, um die Blutung zu wechseln: keine → leicht → mittel → stark.
+        </p>
+        <div class="weekdays" id="weekdays" aria-hidden="true"></div>
+        <div class="calendar-grid" id="calendar-grid" role="grid" aria-labelledby="month-title"></div>
+        <p class="calendar-next" id="calendar-next"></p>
+      </div>
+
+      <div class="card legend-card">
+        <h2 class="card-title">Legende &amp; Anzeige</h2>
+        <ul class="legend">
+          <li><span class="swatch swatch-light"></span>Leicht</li>
+          <li><span class="swatch swatch-medium"></span>Mittel</li>
+          <li><span class="swatch swatch-heavy"></span>Stark</li>
+          <li><span class="swatch swatch-predicted"></span>Erwartete Periode</li>
+          <li><span class="swatch swatch-fertile"></span>Fruchtbare Tage</li>
+          <li><span class="swatch swatch-ovulation"></span>Eisprung (geschätzt)</li>
+          <li><span class="swatch swatch-notes"></span>Weitere Einträge</li>
+        </ul>
+        <div class="toggles">
+          <label class="switch-label">
+            <input type="checkbox" id="toggle-predictions" class="switch" />
+            <span>Vorhersage der Periode anzeigen</span>
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" id="toggle-fertile" class="switch" />
+            <span>Fruchtbare Tage anzeigen</span>
+          </label>
+        </div>
+        <p class="hint">Vorhersagen sind nur Schätzungen und <strong>nicht zur Verhütung geeignet</strong>.</p>
+      </div>
+    </section>
+
+    <!-- ============ Insights ============ -->
+    <section id="view-stats" class="view" data-view="stats" aria-labelledby="tab-stats" hidden>
+      <header class="page-header">
+        <p class="eyebrow">Muster erkennen</p>
+        <h1 class="page-title">Insights</h1>
+      </header>
+      <div class="stat-tiles" id="stat-tiles"></div>
+      <div class="card">
+        <h2 class="card-title">Zykluslänge im Verlauf</h2>
+        <div id="cycle-chart" class="chart"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Deine letzten 30 Tage</h2>
+        <div id="habit-summary"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Vergangene Zyklen</h2>
+        <div id="cycle-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ Ich / Daten ============ -->
+    <section id="view-settings" class="view" data-view="settings" aria-labelledby="tab-settings" hidden>
+      <header class="page-header">
+        <p class="eyebrow">Einstellungen &amp; Daten</p>
+        <h1 class="page-title">Ich</h1>
+      </header>
+
+      <div class="card">
+        <h2 class="card-title">Berechnung</h2>
+        <p class="hint">Diese Werte gelten, solange noch keine vollständigen Zyklen erfasst sind.</p>
+        <div class="form-row">
+          <label for="set-cycle">Übliche Zykluslänge (Tage)</label>
+          <input type="number" id="set-cycle" min="15" max="60" inputmode="numeric" />
+        </div>
+        <div class="form-row">
+          <label for="set-period">Übliche Periodendauer (Tage)</label>
+          <input type="number" id="set-period" min="1" max="14" inputmode="numeric" />
+        </div>
+        <div class="form-row">
+          <label for="set-luteal">Lutealphase (Tage zwischen Eisprung und Periode)</label>
+          <input type="number" id="set-luteal" min="8" max="20" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Deine Daten 🔒</h2>
+        <p class="hint" id="storage-info"></p>
+        <div class="button-stack">
+          <button class="btn" id="export-btn">Sicherung exportieren</button>
+          <label class="btn btn-secondary file-btn">
+            Sicherung importieren
+            <input type="file" id="import-input" accept="application/json,.json" hidden />
+          </label>
+          <button class="btn btn-danger" id="clear-btn">Alle Daten löschen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Mehrere Geräte?</h2>
+        <p class="hint">
+          Die App arbeitet bewusst ohne Konto und ohne Cloud. Um deine Daten auf ein anderes
+          Gerät zu übertragen, exportiere eine Sicherung und importiere sie dort.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Hinweis</h2>
+        <p class="hint">
+          Diese App ersetzt keine ärztliche Beratung. Vorhersagen von Periode und fruchtbaren
+          Tagen sind statistische Schätzungen und eignen sich nicht als Verhütungsmethode.
+          Die Texte zu Zyklusphasen und Mond sind Inspiration, keine medizinischen Aussagen.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="Ansichten">
+    <button class="tab" role="tab" id="tab-today" data-tab="today" aria-controls="view-today">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+      Heute
+    </button>
+    <button class="tab" role="tab" id="tab-calendar" data-tab="calendar" aria-controls="view-calendar">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.6"/></svg>
+      Kalender
+    </button>
+    <button class="tab" role="tab" id="tab-stats" data-tab="stats" aria-controls="view-stats">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>
+      Insights
+    </button>
+    <button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-controls="view-settings">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.3-3.8 4.2-5.5 7.5-5.5s6.2 1.7 7.5 5.5"/></svg>
+      Ich
+    </button>
+  </nav>
+
+  <!-- Tages-Panel (Bottom Sheet) -->
+  <dialog id="day-dialog" class="sheet" aria-labelledby="day-title">
+    <form method="dialog" class="sheet-inner" id="day-form">
+      <header class="sheet-header">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-title-row">
+          <div>
+            <p class="eyebrow" id="day-eyebrow">Eintrag</p>
+            <h2 id="day-title"></h2>
+          </div>
+          <button class="icon-btn" value="close" aria-label="Schließen">✕</button>
+        </div>
+      </header>
+      <div id="day-content"></div>
+      <footer class="sheet-footer">
+        <button type="button" class="btn btn-ghost" id="day-clear">Eintrag leeren</button>
+        <button class="btn btn-glow" value="close">Fertig ✓</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
